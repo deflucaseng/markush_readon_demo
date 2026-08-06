@@ -1,0 +1,7 @@
+rdkit
+anthropic
+streamlit
+requests
+pydantic
+pandas
+flask

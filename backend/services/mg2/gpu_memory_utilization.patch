@@ -1,0 +1,27 @@
+diff --git a/markushgrapher/ocr/chemical_ocr.py b/markushgrapher/ocr/chemical_ocr.py
+index d27af0b..8085872 100644
+--- a/markushgrapher/ocr/chemical_ocr.py
++++ b/markushgrapher/ocr/chemical_ocr.py
+@@ -249,7 +249,21 @@ class Chemical_OCR:
+             self.backend = "vllm"
+             from transformers import AutoProcessor
+             self.processor = AutoProcessor.from_pretrained(model_path)
+-            self.llm = LLM(model=self.model_path, limit_mm_per_prompt={"image": 1})
++            # Upstream default (vllm's own default, ~0.9-0.92) assumes the
++            # GPU is otherwise idle. On a WSL2 desktop machine the Xwayland
++            # compositor already holds ~1-2GB, which pushed free memory
++            # just under what vllm wanted and made engine startup fail
++            # outright ("Free memory ... is less than desired GPU memory
++            # utilization") — found running this for real on an RTX 4070
++            # (12GB). ChemicalOCR is small; there's no accuracy reason to
++            # ask for that much. Override via MG2_VLLM_GPU_MEM_UTIL if this
++            # box's other GPU usage changes.
++            gpu_memory_utilization = float(os.environ.get("MG2_VLLM_GPU_MEM_UTIL", "0.75"))
++            self.llm = LLM(
++                model=self.model_path,
++                limit_mm_per_prompt={"image": 1},
++                gpu_memory_utilization=gpu_memory_utilization,
++            )
+             print(
+                 f"Total GPU Memory: {torch.cuda.get_device_properties(0).total_memory / 1e9:.2f} GB"
+             )

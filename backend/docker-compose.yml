@@ -1,0 +1,42 @@
+# todo.md Phase 1: "docker-compose.yml: node + python + postgres/sqlite".
+# Went with sqlite (the architecture-decisions table lists it as the
+# alternative to postgres, and there's no relational-query need here that
+# would justify a separate DB container) — it's just a file, kept alive
+# across restarts via the chem-data volume below.
+#
+# Scope is the two backend services only. frontend/Dockerfile already
+# exists standalone; add it here as a third service if/when local
+# docker-compose-driven full-stack dev is actually needed.
+#
+# Run: docker compose up --build
+services:
+  chem:
+    build: ./services/chem
+    ports:
+      - "8091:8091"
+    volumes:
+      - chem-data:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8091/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      CHEM_SERVICE_URL: http://chem:8091
+      # ANTHROPIC_API_KEY is read from the shell environment `docker compose`
+      # runs in, or a top-level .env file next to this compose file — never
+      # bake it into the image or commit it here.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+    depends_on:
+      chem:
+        condition: service_healthy
+
+volumes:
+  chem-data:

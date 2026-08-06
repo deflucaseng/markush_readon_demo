@@ -1,0 +1,47 @@
+node_modules
+.next
+dist
+out
+build
+.open-next
+
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+*.log
+*.raw-llm-stream.json
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.vercel
+coverage
+
+# Playwright artifacts and the bootstrapped e2e session (contains auth tokens)
+test-results/
+playwright-report/
+e2e/.auth/
+
+# Local Supabase scaffold (supabase init output) — the local stack is a test
+# harness only; CI scaffolds its own fresh copy on every run
+/supabase/
+backend/supabase/
+
+# Python (services/chem, and any root-level scratch scripts)
+.venv/
+__pycache__/
+*.pyc
+backend/services/chem/data/
+
+# MarkushGrapher-2 (todo.md Phase 3) — vendored clone of DS4SD/MarkushGrapher
+# (its own git repo, ~11GB model weights, two custom-named venvs that the
+# top-level .venv/ glob above doesn't catch since they're not literally
+# named .venv). Not ours to commit; backend/services/mg2/setup.sh
+# re-clones and re-applies our one patch on a fresh machine.
+backend/services/mg2-src/
+backend/services/mg2/data/runs/
+
+# OPSIN CLI jar (todo.md Phase 4) — versioned release binary, fetched by
+# services/chem/vendor/fetch_opsin.sh, not ours to commit.
+backend/services/chem/vendor/*.jar
